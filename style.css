@@ -8,6 +8,10 @@
 html, body {
   height: 100%;
   margin: 0;
+  /* stop the page from scrolling / rubber-banding / pull-to-refresh
+     while playing on a phone */
+  overscroll-behavior: none;
+  touch-action: none;
 }
 
 body {
@@ -19,6 +23,8 @@ body {
   font-family: "Trebuchet MS", "Comic Sans MS", "Segoe UI", sans-serif;
   -webkit-user-select: none;
   user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
 }
 
 /* The container keeps a fixed 16:9 ratio and scales to fit the window.
@@ -26,6 +32,8 @@ body {
 #game-container {
   position: relative;
   width: min(100vw, calc(100vh * 16 / 9));
+  /* dvh handles mobile browser bars that hide on scroll */
+  width: min(100vw, calc(100dvh * 16 / 9));
   aspect-ratio: 16 / 9;
   border-radius: 8px;
   box-shadow: 0 12px 60px rgba(0, 0, 0, 0.6);
@@ -214,6 +222,16 @@ body {
   font-size: 1.55cqw;
 }
 
+.menu-wallet {
+  margin: 0;
+  color: #ffe27a;
+  font-size: 1.2cqw;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.menu-wallet span { color: #fff8d8; }
+
 .menu-footer {
   position: absolute;
   bottom: 18px;
@@ -287,6 +305,257 @@ body {
   font-size: 1.35cqw;
   letter-spacing: 1px;
   border-radius: 12px;
+}
+
+/* ========================= TOUCH CONTROLS ========================= */
+/* Round, translucent pads like in phone games. Only shown while
+   playing on a touch device (main.js toggles .hidden). */
+
+#touch-controls {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  pointer-events: none; /* only the pads themselves catch touches */
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 2.2vmin 3.2vmin calc(2.2vmin + env(safe-area-inset-bottom, 0px));
+  touch-action: none;
+}
+
+.touch-pad {
+  pointer-events: auto;
+  position: relative;
+  width: 21vmin;
+  height: 21vmin;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 42%, rgba(255, 255, 255, 0.16), rgba(20, 30, 60, 0.28));
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.25);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* the sliding knob inside the pad */
+.touch-pad-knob {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 38%;
+  height: 38%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, rgba(255, 255, 255, 0.55), rgba(140, 180, 255, 0.25));
+  border: 2px solid rgba(255, 255, 255, 0.65);
+  transform: translate(-50%, -50%);
+  transition: transform 0.07s linear;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+}
+
+/* knob leans left/right while a direction is held */
+.touch-pad[data-dir="-1"] .touch-pad-knob { transform: translate(calc(-50% - 70%), -50%); }
+.touch-pad[data-dir="1"] .touch-pad-knob { transform: translate(calc(-50% + 70%), -50%); }
+
+.touch-pad.active {
+  background: radial-gradient(circle at 50% 42%, rgba(255, 255, 255, 0.26), rgba(30, 50, 95, 0.38));
+  border-color: rgba(255, 255, 255, 0.7);
+}
+
+.touch-pad-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 3.2vmin;
+  color: rgba(255, 255, 255, 0.55);
+  pointer-events: none;
+}
+.touch-pad-arrow.left { left: 6%; }
+.touch-pad-arrow.right { right: 6%; }
+
+.touch-actions {
+  pointer-events: none;
+  display: flex;
+  align-items: flex-end;
+  gap: 2.6vmin;
+}
+
+.touch-button {
+  pointer-events: auto;
+  width: 17vmin;
+  height: 17vmin;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.55);
+  font-size: 6.5vmin;
+  line-height: 1;
+  color: #f4f8ff;
+  font-family: inherit;
+  font-weight: 900;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: transform 0.06s ease, filter 0.06s ease;
+}
+
+.touch-jump {
+  background: radial-gradient(circle at 40% 35%, rgba(190, 235, 130, 0.65), rgba(46, 120, 60, 0.62));
+  box-shadow: 0 5px 0 rgba(24, 70, 34, 0.85), 0 0 16px rgba(130, 220, 120, 0.28);
+}
+
+.touch-shoot {
+  background: radial-gradient(circle at 40% 35%, rgba(255, 215, 90, 0.7), rgba(170, 110, 20, 0.62));
+  box-shadow: 0 5px 0 rgba(105, 66, 8, 0.85), 0 0 16px rgba(255, 200, 80, 0.28);
+}
+
+.touch-button.pressed,
+.touch-button:active {
+  transform: scale(0.94) translateY(3px);
+  filter: brightness(1.15);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.6);
+}
+
+/* coarse pointer = touch device: give pads real screen sizes and
+   guarantee they never block the menus */
+@media (pointer: coarse), (max-width: 900px) {
+  .touch-button { width: 19vmin; height: 19vmin; font-size: 7vmin; }
+  .touch-pad { width: 24vmin; height: 24vmin; }
+}
+
+/* On a portrait phone the 16:9 box becomes a thin strip and the pads
+   would eat the screen - shrink them, they overlap the canvas edges. */
+@media (orientation: portrait) {
+  #touch-controls { padding: 1.5vmin 2vmin calc(1.5vmin + env(safe-area-inset-bottom, 0px)); }
+  .touch-pad { width: 30vw; height: 30vw; }
+  .touch-button { width: 24vw; height: 24vw; font-size: 9vw; }
+  .touch-pad-arrow { font-size: 4.5vw; }
+}
+
+/* ========================= SKIN SHOP ========================= */
+
+.shop-wallet {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6cqw;
+  padding: 0.7cqw 1.6cqw;
+  border-radius: 999px;
+  background: rgba(255, 210, 63, 0.12);
+  border: 2px solid rgba(255, 210, 63, 0.45);
+  color: #ffe27a;
+  font-size: 1.5cqw;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.shop-wallet::before {
+  content: '';
+  display: inline-block;
+  width: 1.2cqw;
+  height: 1.2cqw;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff3b0, #ffd23f 45%, #c98f1b);
+  border: 2px solid #c98f1b;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+}
+
+.skin-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 1cqw;
+  width: min(88cqw, 1040px);
+}
+
+.skin-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5cqw;
+  padding: 0.9cqw 0.6cqw;
+  border-radius: 14px;
+  background: rgba(22, 36, 74, 0.78);
+  border: 2px solid rgba(255, 255, 255, 0.22);
+  transition: transform 0.08s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+}
+
+.skin-card.equipped {
+  border-color: #ffd23f;
+  box-shadow: 0 0 0 2px rgba(255, 210, 63, 0.35), 0 0 22px rgba(255, 210, 63, 0.28);
+}
+
+.skin-preview {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1 / 1;
+  image-rendering: auto;
+}
+
+.skin-name {
+  color: #eef4ff;
+  font-size: 1.1cqw;
+  font-weight: 800;
+  letter-spacing: 1px;
+  line-height: 1.15;
+  min-height: 2.4cqw;
+  display: flex;
+  align-items: center;
+  text-align: center;
+}
+
+.skin-price {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35cqw;
+  font-size: 1.05cqw;
+  font-weight: 800;
+  color: #ffe27a;
+  letter-spacing: 1px;
+}
+
+.skin-price.owned { color: #bfe08f; }
+.skin-price.too-much { color: #ff9d9d; }
+
+.skin-price::before {
+  content: '';
+  width: 0.85cqw;
+  height: 0.85cqw;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff3b0, #ffd23f 45%, #c98f1b);
+}
+
+.skin-price.owned::before,
+.skin-price.equipped::before { display: none; }
+
+/* action button under each card, reuse the menu button look but smaller */
+.menu-button.skin-action {
+  min-width: 0;
+  width: 100%;
+  padding: 0.55cqw 0.4cqw;
+  font-size: 1cqw;
+  letter-spacing: 1px;
+  border-radius: 9px;
+  box-shadow: 0 3px 0 var(--edge);
+}
+
+.menu-button.skin-action:disabled {
+  cursor: default;
+  filter: grayscale(0.7) brightness(0.75);
+  transform: none;
+  box-shadow: 0 3px 0 var(--edge);
+}
+
+.shop-hint {
+  margin: 0;
+  color: #bfe08f;
+  font-size: 1.25cqw;
+}
+
+@media (orientation: portrait) {
+  .skin-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); width: 92cqw; gap: 0.7cqw; }
+  .skin-name { font-size: 1.6cqw; }
+  .skin-price { font-size: 1.5cqw; }
+  .menu-button.skin-action { font-size: 1.5cqw; padding: 0.8cqw 0.4cqw; }
+  .shop-wallet { font-size: 2.4cqw; padding: 1cqw 2cqw; }
+  .shop-hint { font-size: 2cqw; }
 }
 
 /* ========================= VICTORY ========================= */
