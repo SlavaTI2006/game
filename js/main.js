@@ -26,6 +26,8 @@ const Game = {
   projectiles: [],
   coins: [],
   particles: [],
+  floaters: [],  // rising text like "-1 COIN"
+  novaFlash: 0,  // screen flash from the crimson nova
   cameraX: 0,
   coinCount: 0,
   time: 0,
@@ -56,6 +58,7 @@ function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
 const screens = {
   menu: document.getElementById('menu-screen'),
   howto: document.getElementById('howto-screen'),
+  shop: document.getElementById('shop-screen'),
   gameover: document.getElementById('gameover-screen'),
   victory: document.getElementById('victory-screen'),
 };
@@ -73,6 +76,7 @@ function hideScreens() {
 // (Re)build every entity from the current level's data.
 function resetLevel() {
   Game.player = new Player(LEVEL.SPAWN);
+  Game.player.skin = Profile.equipped(); // the skin chosen in the shop
   // runtime copies of the platforms: crumble state, swing positions and
   // collision boxes live on the copy, never on the level template
   Game.platforms = LEVEL.platforms.map((p) => {
@@ -104,6 +108,8 @@ function resetLevel() {
   Game.coins = LEVEL.coins.map((c) => ({ x: c.x, y: c.y, collected: false }));
   Game.projectiles = [];
   Game.particles = [];
+  Game.floaters = [];
+  Game.novaFlash = 0;
   Game.coinCount = 0;
   Game.cameraX = 0;
 }
@@ -129,6 +135,7 @@ function toMenu() {
   resetLevel();
   Game.state = 'menu';
   showScreen('menu');
+  refreshCoinHud();
 }
 
 function gameOver() {
@@ -148,6 +155,9 @@ function gameOver() {
 function nextLevel() {
   const carriedHealth = Game.player.health;
   SFX.portal();
+  // every coin picked up in this level is banked money (saved right
+  // away, so progress survives R, menus and a page reload)
+  if (Game.coinCount > 0) Profile.addCoins(Game.coinCount);
   if (Game.currentLevel + 1 >= LEVELS.length) {
     Game.state = 'victory';
     SFX.victory();
@@ -159,6 +169,7 @@ function nextLevel() {
       spawnBurst(Game.player.centerX, Game.player.centerY, '#c9a0ff', 30, 320, true);
     }
     showScreen('victory');
+    refreshCoinHud();
   } else {
     startLevel(Game.currentLevel + 1);
     Game.player.health = carriedHealth;
@@ -178,6 +189,8 @@ function update(dt) {
   updateHazards(dt);
   updateProjectiles(dt);
   updateParticles(dt);
+  updateFloaters(dt);
+  updateNovaFlash(dt);
   checkCollisions();
   updateCamera(dt);
 }
@@ -467,6 +480,55 @@ function updateParticles(dt) {
   Game.particles = Game.particles.filter((pt) => pt.life > 0);
 }
 
+// EVERY slime on the level takes a hit. This one is fired by the CRIMSON
+// skin. Safe to call when the array is empty.
+function novaAllSlimes() {
+  let killed = 0;
+  for (const e of Game.enemies) {
+    if (e.dead) continue;
+    e.takeHit();
+    spawnBurst(e.x + e.w / 2, e.y + e.h / 2, '#ff6b5e', 10, 220);
+    if (e.dead) { killed++; SFX.enemyDie(); }
+  }
+  Game.novaFlash = 0.35;
+  SFX.bossFire();
+  if (Game.player) drawFloatText('SLIME NOVA!', Game.player.centerX, Game.player.y - 30, '#ff8a7a');
+  if (killed > 0) {
+    Profile.addCoins(killed); // each slime that pops drops a coin
+    refreshCoinHud();
+  }
+}
+function drawFloatText(text, x, y, color) {
+  Game.floaters.push({ text, x, y, color, life: 1.0, maxLife: 1.0 });
+}
+
+function updateFloaters(dt) {
+  for (const f of Game.floaters) {
+    f.y -= 42 * dt;
+    f.life -= dt;
+  }
+  Game.floaters = Game.floaters.filter((f) => f.life > 0);
+}
+
+function updateNovaFlash(dt) {
+  Game.novaFlash = Math.max(0, Game.novaFlash - dt);
+}
+
+function drawFloaters() {
+  ctx.font = 'bold 18px "Trebuchet MS", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  for (const f of Game.floaters) {
+    ctx.globalAlpha = Math.min(1, (f.life / f.maxLife) * 1.6);
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = 'rgba(20, 15, 40, 0.85)';
+    ctx.fillStyle = f.color;
+    ctx.strokeText(f.text, f.x, f.y);
+    ctx.fillText(f.text, f.x, f.y);
+  }
+  ctx.globalAlpha = 1;
+}
+
 function updateCamera(dt) {
   // keep Sir Nova near the center, clamped to the level edges
   const target = clamp(Game.player.centerX - VIEW_W / 2, 0, LEVEL.WORLD_WIDTH - VIEW_W);
@@ -497,6 +559,9 @@ function checkCollisions() {
         SFX.enemyDie();
         spawnBurst(hit.x + hit.w / 2, hit.y + hit.h / 2, '#ff9d47', 18, 260);
       }
+      // CRIMSON GUARD: 5% chance this bolt blasts every slime on the level
+      const skin = p.skin || SKINS[0];
+      if (skin.novaChance && Math.random() < skin.novaChance) novaAllSlimes();
       continue;
     }
 
@@ -541,6 +606,7 @@ function checkCollisions() {
     if (rectsOverlap(p.rect, coinRect)) {
       c.collected = true;
       Game.coinCount += 1;
+      Profile.addCoins(1); // the coin is also money for the skin shop
       SFX.coin();
       spawnBurst(c.x, c.y, '#ffd23f', 10, 180);
     }
@@ -599,12 +665,40 @@ function checkCollisions() {
 function damagePlayer(amount, knockDir) {
   const p = Game.player;
   if (p.invuln > 0) return;
+
+  const skin = p.skin || SKINS[0];
+
+  // OBSIDIAN KNIGHT: 30% chance the hit glances off completely
+  if (skin.dodgeChance && Math.random() < skin.dodgeChance) {
+    p.invuln = 0.5;
+    SFX.heal();
+    spawnBurst(p.centerX, p.centerY, '#c9a0ff', 14, 220);
+    drawFloatText('DODGED!', p.centerX, p.y - 30, '#d9c2ff');
+    return;
+  }
+
   p.health -= amount;
   p.invuln = 1.2;
   p.vx = knockDir * 260;
   p.vy = -320;
   SFX.hurt();
   spawnBurst(p.centerX, p.centerY, '#ff6b6b', 10, 200);
+
+  // getting hurt costs money: one coin per hit
+  if (Profile.coins > 0) {
+    Profile.loseCoins(1);
+    drawFloatText('-1 COIN', p.centerX, p.y - 30, '#ff9d9d');
+    refreshCoinHud();
+  }
+
+  // EMERALD RANGER: 10% chance to regain a heart after being hurt
+  if (skin.healChance && Math.random() < skin.healChance && p.health < p.maxHealth) {
+    p.health += 1;
+    SFX.heal();
+    spawnBurst(p.centerX, p.centerY - 10, '#7ee85a', 12, 180);
+    drawFloatText('+1 HEART', p.centerX, p.y - 52, '#bfe08f');
+  }
+
   if (p.health <= 0) gameOver();
 }
 
@@ -655,9 +749,16 @@ function render() {
   for (const pr of Game.projectiles) pr.draw(ctx);
   Game.player.draw(ctx);
   drawParticles();
+  drawFloaters();
   ctx.restore();
 
   drawUI();
+
+  // crimson nova: a red flash over the whole scene
+  if (Game.novaFlash > 0) {
+    ctx.fillStyle = 'rgba(255, 90, 80, ' + Math.min(0.45, Game.novaFlash) + ')';
+    ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+  }
 }
 
 function drawSky() {
@@ -1179,6 +1280,17 @@ function drawUI() {
   ctx.strokeText(label, VIEW_W - 96, 35);
   ctx.fillText(label, VIEW_W - 96, 35);
 
+  // wallet: coins saved for skins (spent in the shop)
+  drawCoinIcon(VIEW_W - 118, 64);
+  ctx.font = 'bold 18px "Trebuchet MS", sans-serif';
+  ctx.textAlign = 'left';
+  ctx.lineWidth = 4;
+  ctx.strokeStyle = 'rgba(20, 40, 80, 0.8)';
+  ctx.fillStyle = '#ffe27a';
+  const walletLabel = 'BANK ' + Profile.coins;
+  ctx.strokeText(walletLabel, VIEW_W - 96, 65);
+  ctx.fillText(walletLabel, VIEW_W - 96, 65);
+
   // bolt ammo (boss level): a glowing capsule + count under the coins
   if (Game.ammo !== null) {
     const ax = VIEW_W - 118;
@@ -1280,6 +1392,7 @@ function loop(now) {
   }
 
   render();
+  updateTouchControls();
   Input.endFrame();
   requestAnimationFrame(loop);
 }
@@ -1294,10 +1407,270 @@ function toggleMusic() {
   btn.classList.toggle('off', !on);
 }
 
+// ---------------- skin shop ----------------
+
+// Draw a small Sir Nova portrait with a given skin for the shop cards.
+function drawSkinPreview(canvasEl, skin) {
+  const c = canvasEl.getContext('2d');
+  const W = canvasEl.width;
+  const H = canvasEl.height;
+  c.clearRect(0, 0, W, H);
+
+  // soft glow behind the knight
+  const glow = c.createRadialGradient(W / 2, H / 2, 4, W / 2, H / 2, W * 0.55);
+  glow.addColorStop(0, skin.armorTop + '55');
+  glow.addColorStop(1, 'rgba(0,0,0,0)');
+  c.fillStyle = glow;
+  c.fillRect(0, 0, W, H);
+
+  // Body coordinates span roughly x -18..+30, y -22..+54
+  c.save();
+  c.translate(W / 2, H / 2 + 6);
+  const s = Math.min(W / 64, H / 88);
+  c.scale(s, s);
+
+  // legs
+  c.fillStyle = skin.arms;
+  c.strokeStyle = skin.outline;
+  c.lineWidth = 2;
+  beginRoundRectC(c, -13, 43, 10, 11, 3); c.fill(); c.stroke();
+  beginRoundRectC(c, 3, 43, 10, 11, 3); c.fill(); c.stroke();
+
+  // torso
+  const armor = c.createLinearGradient(0, 18, 0, 45);
+  armor.addColorStop(0, skin.armorTop);
+  armor.addColorStop(1, skin.armorBottom);
+  c.fillStyle = armor;
+  c.strokeStyle = skin.outline;
+  c.lineWidth = 3;
+  beginRoundRectC(c, -16, 18, 32, 27, 9); c.fill(); c.stroke();
+
+  // belt + emblem
+  c.fillStyle = skin.belt;
+  c.fillRect(-14, 38, 28, 5);
+  c.fillStyle = skin.emblem;
+  c.beginPath();
+  c.moveTo(0, 26); c.lineTo(5, 31); c.lineTo(0, 36); c.lineTo(-5, 31);
+  c.closePath(); c.fill();
+
+  // arm + muzzle
+  c.fillStyle = skin.arms;
+  c.strokeStyle = skin.outline;
+  c.lineWidth = 2;
+  beginRoundRectC(c, 10, 27, 15, 8, 3); c.fill(); c.stroke();
+  c.fillStyle = skin.muzzle;
+  c.beginPath(); c.arc(26, 31, 4.5, 0, Math.PI * 2); c.fill();
+
+  // helmet
+  c.fillStyle = skin.helmet;
+  c.strokeStyle = skin.outline;
+  c.lineWidth = 3;
+  c.beginPath(); c.arc(0, 11, 13, 0, Math.PI * 2); c.fill(); c.stroke();
+  c.fillStyle = skin.visor;
+  beginRoundRectC(c, -11, 7, 22, 10, 5); c.fill();
+  c.fillStyle = '#ffffff';
+  c.beginPath(); c.arc(-4.5, 12, 2.6, 0, Math.PI * 2); c.fill();
+  c.beginPath(); c.arc(4.5, 12, 2.6, 0, Math.PI * 2); c.fill();
+
+  // plume
+  c.fillStyle = skin.plume;
+  c.strokeStyle = skin.plumeEdge;
+  c.lineWidth = 2;
+  c.beginPath();
+  c.moveTo(6, -8); c.quadraticCurveTo(-14, -10, -16, 4); c.lineTo(-4, 0);
+  c.closePath(); c.fill(); c.stroke();
+
+  c.restore();
+}
+
+// roundRect on an arbitrary context (the shared helper draws on the game ctx)
+function beginRoundRectC(c, x, y, w, h, r) {
+  c.beginPath();
+  c.roundRect(x, y, w, h, r);
+}
+
+// Build one card per skin, once.
+function buildShop() {
+  const grid = document.getElementById('skin-grid');
+  grid.innerHTML = '';
+  for (const sk of SKINS) {
+    const card = document.createElement('div');
+    card.className = 'skin-card';
+    card.dataset.skin = sk.id;
+
+    const cv = document.createElement('canvas');
+    cv.width = 160;
+    cv.height = 160;
+    cv.className = 'skin-preview';
+    drawSkinPreview(cv, sk);
+
+    const name = document.createElement('div');
+    name.className = 'skin-name';
+    name.textContent = sk.name;
+
+    const price = document.createElement('div');
+    price.className = 'skin-price';
+
+    // what this skin does for you
+    const perk = document.createElement('div');
+    perk.className = 'skin-perk';
+    perk.textContent = sk.perk || '';
+
+    const action = document.createElement('button');
+    action.className = 'menu-button skin-action';
+    action.addEventListener('click', () => onSkinAction(sk.id));
+
+    card.append(cv, name, perk, price, action);
+    grid.appendChild(card);
+  }
+  refreshShop();
+}
+
+// Update wallet, prices and buttons to match the profile.
+function refreshShop() {
+  const coinEl = document.getElementById('shop-coins');
+  if (coinEl) coinEl.textContent = String(Profile.coins);
+  refreshCoinHud();
+
+  for (const card of document.querySelectorAll('.skin-card')) {
+    const sk = skinById(card.dataset.skin);
+    const owned = Profile.owns(sk.id);
+    const equipped = Profile.skin === sk.id;
+    const priceEl = card.querySelector('.skin-price');
+    const btn = card.querySelector('.skin-action');
+
+    card.classList.toggle('equipped', equipped);
+    if (owned) {
+      priceEl.className = 'skin-price owned';
+      priceEl.textContent = equipped ? 'EQUIPPED' : 'OWNED';
+    } else {
+      priceEl.className = 'skin-price' + (Profile.coins < sk.price ? ' too-much' : '');
+      priceEl.textContent = sk.price + ' COINS';
+    }
+
+    btn.classList.remove('secondary');
+    if (equipped) {
+      btn.textContent = 'EQUIPPED';
+      btn.disabled = true;
+    } else if (owned) {
+      btn.textContent = 'WEAR';
+      btn.disabled = false;
+    } else if (Profile.coins >= sk.price) {
+      btn.textContent = 'BUY';
+      btn.disabled = false;
+    } else {
+      btn.textContent = 'NEED ' + (sk.price - Profile.coins) + ' MORE';
+      btn.disabled = true;
+      btn.classList.add('secondary');
+    }
+  }
+}
+
+function onSkinAction(id) {
+  const sk = skinById(id);
+  if (Profile.owns(sk.id)) {
+    if (Profile.equip(sk.id)) {
+      SFX.heal();
+      applySkinNow();
+    }
+  } else if (Profile.buy(sk.id)) {
+    SFX.unlock();
+    applySkinNow();
+  }
+  refreshShop();
+  refreshCoinHud();
+}
+
+// Equip immediately, even in the middle of a run.
+function applySkinNow() {
+  if (Game.player) Game.player.skin = Profile.equipped();
+}
+
+// Wipe the wallet and every unlocked skin, then start from Knight Blue.
+function resetSkins() {
+  Profile.reset();
+  applySkinNow();
+  refreshShop();
+  refreshCoinHud();
+  SFX.hurt();
+  const confirmEl = document.getElementById('reset-confirm');
+  if (confirmEl) confirmEl.classList.add('hidden');
+}
+
+// Small "bank" line under the level select on the main menu.
+function refreshCoinHud() {
+  const el = document.getElementById('menu-wallet');
+  if (el) el.textContent = String(Profile.coins);
+}
+
+// ---------------- touch / phone controls ----------------
+
+// Round on-screen buttons are wired once; the move pad is bound in
+// Input. The whole strip is only visible while actually playing and
+// only on touch-capable devices.
+const TouchUI = {
+  isTouch: false,
+  _seenTouch: false,
+};
+
+function updateTouchControls() {
+  const el = document.getElementById('touch-controls');
+  if (!el) return;
+  el.classList.toggle('hidden', !(TouchUI.isTouch && Game.state === 'playing'));
+
+  // keep the knob in sync with the current direction
+  const pad = document.getElementById('touch-pad');
+  if (pad) pad.dataset.dir = String(Input.padDir());
+}
+
+function initTouchControls() {
+  TouchUI.isTouch = ('ontouchstart' in window) ||
+    (navigator.maxTouchPoints > 0) ||
+    window.matchMedia('(pointer: coarse)').matches;
+
+  Input.bindPad(document.getElementById('touch-pad'));
+
+  // A press/release pairs with pointer events so multi-touch (holding
+  // jump while also holding shoot) works: each button owns its own id.
+  const buttons = [
+    { el: document.getElementById('touch-jump'), action: 'jump' },
+    { el: document.getElementById('touch-shoot'), action: 'shoot' },
+  ];
+  for (const { el, action } of buttons) {
+    const on = (e) => {
+      e.preventDefault();
+      Input.press(action);
+      el.classList.add('pressed');
+    };
+    const off = () => {
+      Input.release(action);
+      el.classList.remove('pressed');
+    };
+    el.addEventListener('touchstart', on, { passive: false });
+    el.addEventListener('touchend', off);
+    el.addEventListener('touchcancel', off);
+    // mouse fallback for devtools emulation / hybrid laptops
+    el.addEventListener('mousedown', on);
+    el.addEventListener('mouseup', off);
+    el.addEventListener('mouseleave', off);
+  }
+
+  // first real touch anywhere = a touch device (also unlocks audio)
+  document.addEventListener('touchstart', () => {
+    if (TouchUI._seenTouch) return;
+    TouchUI._seenTouch = true;
+    TouchUI.isTouch = true;
+    updateTouchControls();
+  }, { passive: true });
+}
+
 // ---------------- init ----------------
 
 function init() {
+  Profile.load();
+  buildShop();
   Input.init(canvas);
+  initTouchControls();
   Music.init();
 
   // keep asking for the background music until the browser allows it
@@ -1309,6 +1682,21 @@ function init() {
   document.getElementById('btn-music').addEventListener('click', toggleMusic);
 
   document.getElementById('btn-play').addEventListener('click', startGame);
+  document.getElementById('btn-shop').addEventListener('click', () => {
+    showScreen('shop');
+    refreshShop();
+  });
+  document.getElementById('btn-shop-back').addEventListener('click', () => showScreen('menu'));
+
+  // reset asks once before wiping anything
+  const confirmEl = document.getElementById('reset-confirm');
+  document.getElementById('btn-reset').addEventListener('click', () => {
+    confirmEl.classList.toggle('hidden');
+  });
+  document.getElementById('btn-reset-no').addEventListener('click', () => {
+    confirmEl.classList.add('hidden');
+  });
+  document.getElementById('btn-reset-yes').addEventListener('click', resetSkins);
   document.getElementById('btn-howto').addEventListener('click', () => showScreen('howto'));
   document.getElementById('btn-back').addEventListener('click', () => showScreen('menu'));
   document.getElementById('btn-restart').addEventListener('click', retryLevel);
@@ -1329,6 +1717,8 @@ function init() {
 
   resetLevel(); // builds the world shown behind the menu
   showScreen('menu');
+  refreshCoinHud();
+  updateTouchControls();
 
   requestAnimationFrame((t) => {
     lastTime = t;
