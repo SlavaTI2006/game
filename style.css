@@ -501,6 +501,14 @@ body {
   text-align: center;
 }
 
+.skin-perk {
+  color: #b8c8e8;
+  font-size: 0.95cqw;
+  line-height: 1.2;
+  min-height: 2.2cqw;
+  text-align: center;
+}
+
 .skin-price {
   display: inline-flex;
   align-items: center;
@@ -541,6 +549,35 @@ body {
   filter: grayscale(0.7) brightness(0.75);
   transform: none;
   box-shadow: 0 3px 0 var(--edge);
+}
+
+.shop-buttons {
+  display: flex;
+  align-items: center;
+  gap: 1.2cqw;
+}
+
+.menu-button.reset-button {
+  --edge: #6e1420;
+  color: #fff0f0;
+  background: linear-gradient(#ff8a7a, #d92f3f);
+}
+
+.menu-button.reset-button.small,
+.menu-button.secondary.small {
+  min-width: 0;
+  padding: 0.6cqw 1.6cqw;
+  font-size: 1.1cqw;
+}
+
+.reset-confirm {
+  margin: 0;
+  color: #ffd0d0;
+  font-size: 1.25cqw;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 0.8cqw;
 }
 
 .shop-hint {
