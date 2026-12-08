@@ -595,6 +595,56 @@ body {
   .shop-hint { font-size: 2cqw; }
 }
 
+/* ========================= SECRET CHAMBER ========================= */
+
+.secret-screen {
+  gap: 1.4cqw;
+  background: radial-gradient(circle at 50% 45%,
+              rgba(58, 44, 20, 0.92), rgba(12, 9, 4, 0.97) 70%);
+}
+
+.secret-kicker {
+  margin: 0;
+  color: #c9a04a;
+  font-size: 1.15cqw;
+  font-weight: 800;
+  letter-spacing: 5px;
+}
+
+.secret-title {
+  margin: 0;
+  font-size: 4.4cqw;
+  font-weight: 900;
+  letter-spacing: 3px;
+  background: linear-gradient(#fffbe6, #ffe27a 45%, #d99a1a);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 3px 0 #7c4a12) drop-shadow(0 8px 16px rgba(0, 0, 0, 0.5));
+  animation: float 3s ease-in-out infinite;
+}
+
+.crown-preview {
+  width: 22cqw;
+  height: auto;
+  aspect-ratio: 24 / 17;
+  filter: drop-shadow(0 0 18px rgba(255, 226, 122, 0.55));
+}
+
+.secret-text {
+  margin: 0;
+  color: #eee4c8;
+  font-size: 1.4cqw;
+}
+
+.secret-perks {
+  margin: 0;
+  color: #ffe27a;
+  font-size: 1.15cqw;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
 /* ========================= VICTORY ========================= */
 
 .victory-title {
