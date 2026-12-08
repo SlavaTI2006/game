@@ -10,6 +10,7 @@ class Player {
     this.h = 54;
     this.spawnX = spawn.x;
     this.spawnY = spawn.y;
+    this.skin = SKINS[0]; // set from the shop (defaults to knight blue)
     this.reset();
   }
 
@@ -140,9 +141,12 @@ class Player {
     const swing = this.state === 'run' ? Math.sin(t * 15) * 6 : 0;
     const jumping = this.state === 'jump';
 
-    // legs (dark blue boots)
-    ctx.fillStyle = '#274b8f';
-    ctx.strokeStyle = '#17305e';
+    // the equipped skin paints every body part (see SKINS in skins.js)
+    const sk = this.skin || SKINS[0];
+
+    // legs
+    ctx.fillStyle = sk.arms;
+    ctx.strokeStyle = sk.outline;
     ctx.lineWidth = 2;
     if (jumping) {
       beginRoundRect(-14, 43, 10, 9, 3); ctx.fill(); ctx.stroke();
@@ -152,23 +156,23 @@ class Player {
       beginRoundRect(3 - swing, 43, 10, 11, 3); ctx.fill(); ctx.stroke();
     }
 
-    // torso (blue armor)
+    // torso armor
     const armor = ctx.createLinearGradient(0, 18 + bob, 0, 45 + bob);
-    armor.addColorStop(0, '#5b95f5');
-    armor.addColorStop(1, '#2b5fc0');
+    armor.addColorStop(0, sk.armorTop);
+    armor.addColorStop(1, sk.armorBottom);
     ctx.fillStyle = armor;
-    ctx.strokeStyle = '#1c3f8f';
+    ctx.strokeStyle = sk.outline;
     ctx.lineWidth = 3;
     beginRoundRect(-16, 18 + bob, 32, 27, 9);
     ctx.fill();
     ctx.stroke();
 
     // belt
-    ctx.fillStyle = '#d9a441';
+    ctx.fillStyle = sk.belt;
     ctx.fillRect(-14, 38 + bob, 28, 5);
 
-    // chest emblem (little diamond)
-    ctx.fillStyle = '#bfe0ff';
+    // chest emblem
+    ctx.fillStyle = sk.emblem;
     ctx.beginPath();
     ctx.moveTo(0, 26 + bob);
     ctx.lineTo(5, 31 + bob);
@@ -177,25 +181,95 @@ class Player {
     ctx.closePath();
     ctx.fill();
 
-    // blaster arm (front)
-    ctx.fillStyle = '#8ea6cf';
-    ctx.strokeStyle = '#41598a';
+    // shoulder pauldron on the staff arm
+    ctx.fillStyle = sk.arms;
+    ctx.strokeStyle = sk.outline;
     ctx.lineWidth = 2;
-    beginRoundRect(10, 27 + bob, 15, 8, 3); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#59c2ff';
+    beginRoundRect(9, 25 + bob, 16, 9, 4); ctx.fill(); ctx.stroke();
+
+    // ---- magic staff (weapon skin) ----
+    // It tilts forward while shooting/jumping and glows at the gem.
+    const wep = weaponForSkin(sk.id);
+    ctx.save();
+    ctx.translate(24, 30 + bob);
+    const tilt = (this.state === 'jump' ? 0.5 : 0.2) + Math.sin(t * 4) * 0.03 +
+      (this.shootFlash > 0 ? 0.2 : 0);
+    ctx.rotate(-1.15 + tilt); // shaft runs along local +x
+
+    // shaft
+    const shaft = ctx.createLinearGradient(0, 0, 50, 0);
+    shaft.addColorStop(0, wep.woodEdge);
+    shaft.addColorStop(0.5, wep.wood);
+    shaft.addColorStop(1, wep.woodEdge);
+    ctx.strokeStyle = shaft;
+    ctx.lineWidth = 6;
+    ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.arc(26, 31 + bob, 4.5, 0, Math.PI * 2);
-    ctx.fill();
-    if (this.shootFlash > 0) {
-      ctx.fillStyle = 'rgba(160, 225, 255, 0.85)';
+    ctx.moveTo(-8, 0);
+    ctx.lineTo(50, 0);
+    ctx.stroke();
+
+    // metal rings
+    ctx.strokeStyle = wep.metal;
+    ctx.lineWidth = 2.5;
+    for (const rx of [4, 16, 34]) {
       ctx.beginPath();
-      ctx.arc(29, 31 + bob, 9, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.moveTo(rx, -3.6);
+      ctx.lineTo(rx, 3.6);
+      ctx.stroke();
     }
 
+    // crown prongs
+    ctx.fillStyle = wep.metal;
+    ctx.strokeStyle = wep.metalEdge;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(46, -6); ctx.lineTo(58, -12); ctx.lineTo(54, -2); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(46, 6); ctx.lineTo(58, 12); ctx.lineTo(54, 2); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(48, 0); ctx.lineTo(62, 0); ctx.lineTo(54, -4); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+
+    // glowing gem
+    const pulse = 1 + Math.sin(t * 6) * 0.12 + (this.shootFlash > 0 ? 0.5 : 0);
+    ctx.save();
+    ctx.shadowColor = 'rgba(' + wep.glow + ', 0.95)';
+    ctx.shadowBlur = 14 + (this.shootFlash > 0 ? 10 : 0);
+    ctx.fillStyle = wep.gem;
+    ctx.beginPath();
+    ctx.arc(50, 0, 5 * pulse, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+    ctx.beginPath();
+    ctx.arc(48.5, -1.5, 1.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    // muzzle spark at the tip
+    if (this.shootFlash > 0) {
+      ctx.save();
+      ctx.shadowColor = 'rgba(' + wep.glow + ', 1)';
+      ctx.shadowBlur = 18;
+      ctx.fillStyle = wep.boltHead;
+      ctx.beginPath();
+      ctx.arc(62, 0, 7 * (this.shootFlash / 0.09), 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+    ctx.restore();
+
+    // front hand gripping the staff
+    ctx.fillStyle = sk.arms;
+    ctx.strokeStyle = sk.outline;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(23, 31 + bob, 4.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
     // helmet
-    ctx.fillStyle = '#4f8ef7';
-    ctx.strokeStyle = '#1c3f8f';
+    ctx.fillStyle = sk.helmet;
+    ctx.strokeStyle = sk.outline;
     ctx.lineWidth = 3;
     ctx.beginPath();
     ctx.arc(0, 11 + bob, 13, 0, Math.PI * 2);
@@ -203,7 +277,7 @@ class Player {
     ctx.stroke();
 
     // visor slit
-    ctx.fillStyle = '#12244d';
+    ctx.fillStyle = sk.visor;
     beginRoundRect(-11, 7 + bob, 22, 10, 5);
     ctx.fill();
 
@@ -216,9 +290,9 @@ class Player {
     ctx.arc(4.5, 12 + bob, 2.6, 0, Math.PI * 2);
     ctx.fill();
 
-    // plume (red crest sweeping back)
-    ctx.fillStyle = '#ff5a4e';
-    ctx.strokeStyle = '#c23a30';
+    // plume
+    ctx.fillStyle = sk.plume;
+    ctx.strokeStyle = sk.plumeEdge;
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.moveTo(6, -8 + bob);
