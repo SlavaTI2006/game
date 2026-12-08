@@ -99,7 +99,15 @@
         <p class="shop-wallet">YOUR COINS: <span id="shop-coins">0</span></p>
         <div class="skin-grid" id="skin-grid"></div>
         <p class="shop-hint">Collect coins in levels to earn money &mdash; each coin is worth 1.</p>
-        <button id="btn-shop-back" class="menu-button secondary">BACK</button>
+        <div class="shop-buttons">
+          <button id="btn-shop-back" class="menu-button secondary">BACK</button>
+          <button id="btn-reset" class="menu-button reset-button">RESET SKINS &amp; COINS</button>
+        </div>
+        <p id="reset-confirm" class="reset-confirm hidden">
+          Really wipe all coins and skins?
+          <button id="btn-reset-yes" class="menu-button reset-button small">YES, RESET</button>
+          <button id="btn-reset-no" class="menu-button secondary small">KEEP</button>
+        </p>
       </div>
 
     </div>
@@ -124,15 +132,15 @@
 
   <!-- Plain scripts (no modules) so the game runs from a double-clicked
        index.html. Load order matters: data -> input -> entities -> main. -->
-  <script src="js/level.js?v=12"></script>
-  <script src="js/input.js?v=12"></script>
-  <script src="js/audio.js?v=12"></script>
-  <script src="js/sfx.js?v=12"></script>
-  <script src="js/projectile.js?v=12"></script>
-  <script src="js/enemy.js?v=12"></script>
-  <script src="js/boss.js?v=12"></script>
-  <script src="js/skins.js?v=12"></script>
-  <script src="js/player.js?v=12"></script>
-  <script src="js/main.js?v=12"></script>
+  <script src="js/level.js?v=13"></script>
+  <script src="js/input.js?v=13"></script>
+  <script src="js/audio.js?v=13"></script>
+  <script src="js/sfx.js?v=13"></script>
+  <script src="js/projectile.js?v=13"></script>
+  <script src="js/enemy.js?v=13"></script>
+  <script src="js/boss.js?v=13"></script>
+  <script src="js/skins.js?v=13"></script>
+  <script src="js/player.js?v=13"></script>
+  <script src="js/main.js?v=13"></script>
 </body>
 </html>
