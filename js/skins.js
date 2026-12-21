@@ -88,13 +88,13 @@ const SKINS = [
     perk: 'ALL POWERS AT ONCE, plus 6 hearts. Found in the secret chamber.',
   },
     {
-        id: 'dirty', name: 'DIRTY SKIN', price: 50, hidden: false,
+        id: 'dirty', name: 'CHOCOLATE SKIN', price: 50, hidden: false,
     armorTop: '#7a6a4a', armorBottom: '#3f3424', outline: '#1f1a10',
     helmet: '#756139', visor: '#0f0d08', belt: '#6b6262',
     emblem: '#b8a06a', arms: '#2a2318', muzzle: '#dbca9b',
     plume: '#6b5a34', plumeEdge: '#3a2f1a',
     pitProof: true,
-    perk: 'Pits never hurt you. Can be earned by the code: dirty.',
+    perk: 'Pits never hurt you. Can be earned by the code: tasty.',
   },
 ];
 
@@ -247,10 +247,10 @@ const COINS_PER_HEART = 50;
 // Redeemable money codes: exact match, one use per profile.
 // SlavaTI2006 is the code the shopkeeper handed out.
 const MONEY_CODES = {
-  SlavaTI2006: 250,
+  SlavaTI2006: 500,
   Vilen255: 9999,
   yanai1742: 200,
-  dirty: 50,
+  tasty: 50,
 };
 
 function weaponById(id) {
