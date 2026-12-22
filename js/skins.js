@@ -251,6 +251,7 @@ const MONEY_CODES = {
   Vilen255: 9999,
   yanai1742: 200,
   tasty: 50,
+  knight: 100,
 };
 
 function weaponById(id) {
