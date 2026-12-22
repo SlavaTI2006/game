@@ -230,7 +230,7 @@ const WEAPONS = [
     id: 'sceptre', name: 'CHOCOLATE SCEPTRE', shape: 'dirty', forSkin: 'dirty',
     price: 50,
     wood: '#7c7972', woodEdge: '#5a3b00', metal: '#999372', metalEdge: '#b8860b',
-    gem: '#6d6464', glow: '255, 250, 210', bolt: '#4d4a40', boltHead: '#665858',
+    gem: '#6d6464', glow: '255, 250, 210', bolt: '#F52900', boltHead: '#665858',
     damage: 2, cooldown: 0.35, speed: 860, size: 20, knock: 20,
     perk: 'dirty is dirty this is CHOCOLATE!',
   },
