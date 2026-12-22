@@ -66,7 +66,7 @@ const SKINS = [
     doubleJump: true, perk: 'Double jump! Press jump again in mid-air.',
   },
   {
-    id: 'pink', name: 'ROSE SKIN', price: 120,
+    id: 'pink', name: 'ROSE SKIN', price: 270,
     armorTop: '#ffb6d5', armorBottom: '#e0559a', outline: '#8a2450',
     helmet: '#ff9cc4', visor: '#4a0f2a', belt: '#fff0f6',
     emblem: '#ffffff', arms: '#7a1f45', muzzle: '#ffd6e8',
@@ -77,7 +77,7 @@ const SKINS = [
   // The secret reward: every power at once. Hidden from the shop and
   // only obtainable by finding the crown in the secret chamber.
   {
-    id: 'crown', name: 'CROWN OF POWER', price: null, hidden: true,
+    id: 'crown', name: 'CROWN OF POWER', price: 1, hidden: false,
     armorTop: '#fff6c9', armorBottom: '#e8b52f', outline: '#8a5a00',
     helmet: '#ffe27a', visor: '#5a3b00', belt: '#ffffff',
     emblem: '#ffffff', arms: '#b8860b', muzzle: '#ffffff',
