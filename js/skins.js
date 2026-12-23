@@ -89,7 +89,7 @@ const SKINS = [
     perk: 'ALL POWERS AT ONCE, plus 6 hearts. Found in the secret chamber.',
   },
     {
-        id: 'dirty', name: 'CHOCOLATE SKIN', price: number, hidden: false,
+        id: 'dirty', name: 'CHOCOLATE SKIN', price: 50, hidden: false,
     armorTop: '#7a6a4a', armorBottom: '#3f3424', outline: '#1f1a10',
     helmet: '#756139', visor: '#0f0d08', belt: '#6b6262',
     emblem: '#b8a06a', arms: '#2a2318', muzzle: '#dbca9b',
