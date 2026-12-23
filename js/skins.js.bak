@@ -16,50 +16,49 @@
 
 const SKINS = [
   {
-    id: 'knight', name: 'BASIC SKIN', price: 0,
+    id: 'knight', name: 'KNIGHT BLUE', price: 0,
     armorTop: '#5b95f5', armorBottom: '#2b5fc0', outline: '#1c3f8f',
     helmet: '#4f8ef7', visor: '#12244d', belt: '#d9a441',
     emblem: '#bfe0ff', arms: '#274b8f', muzzle: '#59c2ff',
     plume: '#ff5a4e', plumeEdge: '#c23a30',
-    healChance: 0.001
-    perk: 'Collect coins, dodge slimes, *stay alive*.',
+    perk: 'Collect coins, dodge slimes, stay alive.',
   },
   {
-    id: 'crimson', name: 'CRIMSON SKIN', price: 50,
+    id: 'crimson', name: 'CRIMSON GUARD', price: 40,
     armorTop: '#f0625a', armorBottom: '#b3261e', outline: '#6e1420',
     helmet: '#e84a42', visor: '#330d0d', belt: '#ffd23f',
     emblem: '#ffe3c2', arms: '#5c1010', muzzle: '#ffb35c',
     plume: '#ffd23f', plumeEdge: '#b8860b',
-    novaChance: 0.09, perk: '5% chance a bolt blasts EVERY slime.',
+    novaChance: 0.05, perk: '5% chance a bolt blasts EVERY slime.',
   },
   {
-    id: 'emerald', name: 'EMERALD SKIN', price: 120,
+    id: 'emerald', name: 'EMERALD RANGER', price: 90,
     armorTop: '#6fe06a', armorBottom: '#2f8f3a', outline: '#1c5c24',
     helmet: '#54cc55', visor: '#0f2b12', belt: '#c9a04a',
     emblem: '#e0ffcf', arms: '#1f5c26', muzzle: '#a8ff8f',
     plume: '#ffef9e', plumeEdge: '#b8a03a',
-    healChance: 0.15, perk: '10% chance to regain a heart when hurt.',
+    healChance: 0.10, perk: '10% chance to regain a heart when hurt.',
   },
   {
-    id: 'obsidian', name: 'OBSIDIAN SKIN', price: 250,
+    id: 'obsidian', name: 'OBSIDIAN KNIGHT', price: 150,
     armorTop: '#6b5f9e', armorBottom: '#241a3d', outline: '#120b22',
     helmet: '#3a2f52', visor: '#04020a', belt: '#a86ee8',
     emblem: '#d9c2ff', arms: '#181026', muzzle: '#b48cff',
     plume: '#a86ee8', plumeEdge: '#5a2ea6',
-    dodgeChance: 0.35, perk: '30% chance a hit does NO damage at all.',
+    dodgeChance: 0.30, perk: '30% chance a hit does NO damage at all.',
   },
   {
     // A red knight with a bargain: collect COINS_PER_HEART coins while
     // wearing it, then trade the whole run's coins for one extra heart.
-    id: 'vow', name: 'RED SKIN', price: 50,
+    id: 'vow', name: 'CRIMSON VOW', price: 60,
     armorTop: '#ff5a5a', armorBottom: '#8e0f1a', outline: '#4a060e',
     helmet: '#e02b34', visor: '#260408', belt: '#ffd23f',
     emblem: '#ffd9d0', arms: '#3f0509', muzzle: '#ff8a7a',
     plume: '#ffd9a0', plumeEdge: '#c98f1b',
-    maxHearts: 4, perk: '+1 heart for just 50 coins!.',
+    coinHeartBonus: 1, perk: 'Collect 50 coins per run: +1 heart.',
   },
   {
-    id: 'golden', name: 'GOLDEN SKIN', price: 500,
+    id: 'golden', name: 'GOLDEN KING', price: 250,
     armorTop: '#ffe27a', armorBottom: '#d99a1a', outline: '#7c4a12',
     helmet: '#ffd23f', visor: '#5a3b00', belt: '#fff3b0',
     emblem: '#fff8d8', arms: '#8a5a00', muzzle: '#fff3c0',
@@ -67,7 +66,7 @@ const SKINS = [
     doubleJump: true, perk: 'Double jump! Press jump again in mid-air.',
   },
   {
-    id: 'pink', name: 'ROSE SKIN', price: 120,
+    id: 'pink', name: 'PINK ROSE', price: 120,
     armorTop: '#ffb6d5', armorBottom: '#e0559a', outline: '#8a2450',
     helmet: '#ff9cc4', visor: '#4a0f2a', belt: '#fff0f6',
     emblem: '#ffffff', arms: '#7a1f45', muzzle: '#ffd6e8',
@@ -83,19 +82,9 @@ const SKINS = [
     helmet: '#ffe27a', visor: '#5a3b00', belt: '#ffffff',
     emblem: '#ffffff', arms: '#b8860b', muzzle: '#ffffff',
     plume: '#ffffff', plumeEdge: '#c9c9d8',
-    doubleJump: true, healChance: 0.30, dodgeChance: 0.40, novaChance: 0.20,
-    maxHearts: 7,
-    pitProof: true,
+    doubleJump: true, healChance: 0.10, dodgeChance: 0.30, novaChance: 0.05,
+    maxHearts: 6,
     perk: 'ALL POWERS AT ONCE, plus 6 hearts. Found in the secret chamber.',
-  },
-    {
-        id: 'dirty', name: 'CHOCOLATE SKIN', price: number, hidden: false,
-    armorTop: '#7a6a4a', armorBottom: '#3f3424', outline: '#1f1a10',
-    helmet: '#756139', visor: '#0f0d08', belt: '#6b6262',
-    emblem: '#b8a06a', arms: '#2a2318', muzzle: '#dbca9b',
-    plume: '#6b5a34', plumeEdge: '#3a2f1a',
-    pitProof: true,
-    perk: 'Pits never hurt you. Can be earned by the code: dirty.',
   },
 ];
 
@@ -132,7 +121,7 @@ function skinById(id) {
 
 const WEAPONS = [
   {
-    id: 'arcane', name: 'BASIC SCEPTRE', shape: 'staff', forSkin: 'knight', price: 0,
+    id: 'arcane', name: 'ARCANE STAFF', shape: 'staff', forSkin: 'knight', price: 0,
     wood: '#6e4a20', woodEdge: '#3f2a10', metal: '#c9c9d8', metalEdge: '#6b6b80',
     gem: '#3fb0ff', glow: '90, 190, 255', bolt: '#7fd0ff', boltHead: '#ffffff',
     damage: 1, cooldown: 0.28, speed: 720, size: 24, knock: 0,
@@ -146,29 +135,21 @@ const WEAPONS = [
     perk: 'Heavy bronze mace. 2 damage, slow shots.',
   },
   {
-    id: 'wisp', name: 'WISP SCEPTRE', shape: 'wisp', forSkin: 'emerald', price: 40,
+    id: 'wisp', name: 'WISP TWIG', shape: 'wisp', forSkin: 'emerald', price: 40,
     wood: '#4f7a2a', woodEdge: '#2a4415', metal: '#c9a04a', metalEdge: '#7c6420',
     gem: '#a8ff8f', glow: '150, 240, 120', bolt: '#a8ff8f', boltHead: '#f0ffe0',
     damage: 1, cooldown: 0.15, speed: 860, size: 18, knock: 0,
     perk: 'Tiny twig. Fast little bolts.',
   },
   {
-    id: 'void', name: 'VOID SCEPTRE', shape: 'orb', forSkin: 'obsidian', price: 110,
+    id: 'void', name: 'VOID ROD', shape: 'orb', forSkin: 'obsidian', price: 110,
     wood: '#2a2040', woodEdge: '#120b22', metal: '#a86ee8', metalEdge: '#5a2ea6',
     gem: '#c9a0ff', glow: '180, 140, 255', bolt: '#c9a0ff', boltHead: '#f3e6ff',
     damage: 2, cooldown: 0.34, speed: 760, size: 28, knock: 10,
     perk: 'Floating void orb. 2 damage, steady rate.',
   },
   {
-    // comes free with the RED VOW skin - a slow, heavy two-damage scepter
-    id: 'vowblade', name: 'RED SCEPTRE', shape: 'scepter', forSkin: 'vow', price: 60,
-    wood: '#6a0c14', woodEdge: '#2e0307', metal: '#ff6b5e', metalEdge: '#9c1f14',
-    gem: '#ff5a5a', glow: '255, 90, 90', bolt: '#ff8a7a', boltHead: '#ffe0d8',
-    damage: 2, cooldown: 0.62, speed: 620, size: 32, knock: 35,
-    perk: 'Red vow scepter. 2 damage, slow heavy bolts.',
-  },
-  {
-    id: 'blade', name: 'SWORD', shape: 'blade', price: 125,
+    id: 'blade', name: 'RUNEBLADE', shape: 'blade', price: 120,
     wood: '#3c2a1a', woodEdge: '#1e140b', metal: '#dfe8ff', metalEdge: '#8d9abf',
     gem: '#7fe9ff', glow: '120, 210, 255', bolt: '#9fe0ff', boltHead: '#ffffff',
     damage: 3, cooldown: 0.62, speed: 900, size: 40, knock: 40,
@@ -178,25 +159,25 @@ const WEAPONS = [
     id: 'sun', name: 'SUN SCEPTRE', shape: 'crown', forSkin: 'golden', price: 180,
     wood: '#8a5a00', woodEdge: '#4a2e00', metal: '#ffe27a', metalEdge: '#b8860b',
     gem: '#fff3b0', glow: '255, 230, 140', bolt: '#ffe27a', boltHead: '#ffffff',
-    damage: 2, cooldown: 0.20, speed: 840, size: 26, knock: 10,
+    damage: 2, cooldown: 0.26, speed: 840, size: 26, knock: 10,
     perk: 'Sun-crowned staff. 2 damage, fast.',
   },
   {
-    id: 'hammer', name: 'STRONG HAMMER', shape: 'hammer', price: 200,
+    id: 'hammer', name: 'IRON HAMMER', shape: 'hammer', price: 200,
     wood: '#5a3a1c', woodEdge: '#2a1a0a', metal: '#9aa3b0', metalEdge: '#4a515c',
     gem: '#ffb35c', glow: '255, 170, 90', bolt: '#ffcf8a', boltHead: '#fff6d8',
-    damage: 4, cooldown: 0.80, speed: 520, size: 46, knock: 70,
+    damage: 4, cooldown: 0.85, speed: 520, size: 46, knock: 70,
     perk: 'War hammer. 4 damage, very slow.',
   },
   {
-    id: 'trident', name: 'BLUE TRIDENT', shape: 'trident', price: 160,
+    id: 'trident', name: 'TIDAL TRIDENT', shape: 'trident', price: 160,
     wood: '#1f4a6e', woodEdge: '#0c2436', metal: '#8fe8ff', metalEdge: '#2f7fa8',
     gem: '#3ff0ff', glow: '100, 230, 255', bolt: '#8ff4ff', boltHead: '#ffffff',
     damage: 2, cooldown: 0.4, speed: 780, size: 30, knock: 20,
     perk: 'Three prongs. 2 damage, middling speed.',
   },
   {
-    id: 'axe', name: 'GOOD AXE', shape: 'axe', price: 170,
+    id: 'axe', name: 'CRESCENT AXE', shape: 'axe', price: 170,
     wood: '#6a4a24', woodEdge: '#33210f', metal: '#d9d2c4', metalEdge: '#7a705f',
     gem: '#ff7a5c', glow: '255, 140, 100', bolt: '#ffa07a', boltHead: '#fff0e0',
     damage: 3, cooldown: 0.55, speed: 700, size: 36, knock: 50,
@@ -226,15 +207,6 @@ const WEAPONS = [
     damage: 2, cooldown: 0.22, speed: 860, size: 28, knock: 20,
     perk: 'The crown\'s own sceptre. Fast and strong.',
   },
-  {
-    // the dirty's own weapon - sold, granted with dirty
-    id: 'sceptre', name: 'CHOCOLATE SCEPTRE', shape: 'dirty', forSkin: 'dirty',
-    price: 50,
-    wood: '#7c7972', woodEdge: '#5a3b00', metal: '#999372', metalEdge: '#b8860b',
-    gem: '#6d6464', glow: '255, 250, 210', bolt: '#4d4a40', boltHead: '#665858',
-    damage: 2, cooldown: 0.35, speed: 860, size: 20, knock: 20,
-    perk: 'chocolate this chocolate that!',
-  },
 ];
 
 // The weapon that comes with a knight skin.
@@ -242,17 +214,8 @@ function weaponForSkin(skinId) {
   return WEAPONS.find((w) => w.forSkin === skinId) || WEAPONS[0];
 }
 
-// How many coins the RED VOW needs before it can be traded for a heart.
+// How many coins the CRIMSON VOW needs before it can be traded for a heart.
 const COINS_PER_HEART = 50;
-
-// Redeemable money codes: exact match, one use per profile.
-// SlavaTI2006 is the code the shopkeeper handed out.
-const MONEY_CODES = {
-  SlavaTI2006: 250,
-  Vilen255: 9999,
-  yanai1742: 200,
-  dirty: 50,
-};
 
 function weaponById(id) {
   return WEAPONS.find((w) => w.id === id) || WEAPONS[0];
@@ -275,7 +238,6 @@ const Profile = {
   skin: 'knight',
   weapons: [],      // weapon ids bought outright
   weapon: 'arcane', // the weapon chosen in the shop
-  codes: [],        // money codes already redeemed (one use each)
 
   load() {
     try {
@@ -295,7 +257,6 @@ const Profile = {
             .map((w) => w.id);
         }
         if (weaponById(data.weapon).id === data.weapon) this.weapon = data.weapon;
-        if (Array.isArray(data.codes)) this.codes = data.codes.filter((c) => typeof c === 'string');
       }
     } catch (e) {
       // private mode / broken storage: just play with the defaults
@@ -312,7 +273,6 @@ const Profile = {
         skin: this.skin,
         weapons: this.weapons,
         weapon: this.weapon,
-        codes: this.codes,
       }));
     } catch (e) { /* storage full or blocked - progress stays for this session */ }
   },
@@ -397,15 +357,6 @@ const Profile = {
   equipped() { return skinById(this.skin); },
   weaponNow() { return weaponById(this.weapon); },
 
-  // Money codes: each code can be redeemed once per profile.
-  redeemCode(code) {
-    const hit = MONEY_CODES[code];
-    if (!hit || this.codes.includes(code)) return null;
-    this.codes.push(code);
-    this.addCoins(hit);
-    return hit;
-  },
-
   // Wipe money and unlocked skins/weapons, back to the free Knight Blue.
   reset() {
     this.coins = 0;
@@ -413,7 +364,6 @@ const Profile = {
     this.skin = SKINS[0].id;
     this.weapons = [];
     this.weapon = WEAPONS[0].id;
-    this.codes = [];
     this.save();
   },
 };
