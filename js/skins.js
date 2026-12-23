@@ -21,7 +21,7 @@ const SKINS = [
     helmet: '#4f8ef7', visor: '#12244d', belt: '#d9a441',
     emblem: '#bfe0ff', arms: '#274b8f', muzzle: '#59c2ff',
     plume: '#ff5a4e', plumeEdge: '#c23a30',
-    healChance: 0.001
+    healChance: 0.001,
     perk: 'Collect coins, dodge slimes, *stay alive*.',
   },
   {
