@@ -21,7 +21,8 @@ const SKINS = [
     helmet: '#4f8ef7', visor: '#12244d', belt: '#d9a441',
     emblem: '#bfe0ff', arms: '#274b8f', muzzle: '#59c2ff',
     plume: '#ff5a4e', plumeEdge: '#c23a30',
-    perk: 'Collect coins, dodge slimes, stay alive.',
+    healChance: 0.001
+    perk: 'Collect coins, dodge slimes, *stay alive*.',
   },
   {
     id: 'crimson', name: 'CRIMSON SKIN', price: 50,
@@ -29,7 +30,7 @@ const SKINS = [
     helmet: '#e84a42', visor: '#330d0d', belt: '#ffd23f',
     emblem: '#ffe3c2', arms: '#5c1010', muzzle: '#ffb35c',
     plume: '#ffd23f', plumeEdge: '#b8860b',
-    novaChance: 0.05, perk: '5% chance a bolt blasts EVERY slime.',
+    novaChance: 0.09, perk: '5% chance a bolt blasts EVERY slime.',
   },
   {
     id: 'emerald', name: 'EMERALD SKIN', price: 120,
@@ -37,7 +38,7 @@ const SKINS = [
     helmet: '#54cc55', visor: '#0f2b12', belt: '#c9a04a',
     emblem: '#e0ffcf', arms: '#1f5c26', muzzle: '#a8ff8f',
     plume: '#ffef9e', plumeEdge: '#b8a03a',
-    healChance: 0.10, perk: '10% chance to regain a heart when hurt.',
+    healChance: 0.15, perk: '10% chance to regain a heart when hurt.',
   },
   {
     id: 'obsidian', name: 'OBSIDIAN SKIN', price: 250,
@@ -45,7 +46,7 @@ const SKINS = [
     helmet: '#3a2f52', visor: '#04020a', belt: '#a86ee8',
     emblem: '#d9c2ff', arms: '#181026', muzzle: '#b48cff',
     plume: '#a86ee8', plumeEdge: '#5a2ea6',
-    dodgeChance: 0.30, perk: '30% chance a hit does NO damage at all.',
+    dodgeChance: 0.35, perk: '30% chance a hit does NO damage at all.',
   },
   {
     // A red knight with a bargain: collect COINS_PER_HEART coins while
@@ -88,7 +89,7 @@ const SKINS = [
     perk: 'ALL POWERS AT ONCE, plus 6 hearts. Found in the secret chamber.',
   },
     {
-        id: 'dirty', name: 'DIRTY SKIN', price: number, hidden: false,
+        id: 'dirty', name: 'CHOCOLATE SKIN', price: number, hidden: false,
     armorTop: '#7a6a4a', armorBottom: '#3f3424', outline: '#1f1a10',
     helmet: '#756139', visor: '#0f0d08', belt: '#6b6262',
     emblem: '#b8a06a', arms: '#2a2318', muzzle: '#dbca9b',
@@ -232,7 +233,7 @@ const WEAPONS = [
     wood: '#7c7972', woodEdge: '#5a3b00', metal: '#999372', metalEdge: '#b8860b',
     gem: '#6d6464', glow: '255, 250, 210', bolt: '#4d4a40', boltHead: '#665858',
     damage: 2, cooldown: 0.35, speed: 860, size: 20, knock: 20,
-    perk: 'dirty is dirty this is CHOCOLATE!',
+    perk: 'chocolate this chocolate that!',
   },
 ];
 
