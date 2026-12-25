@@ -253,6 +253,8 @@ const MONEY_CODES = {
   yanai1742: 200,
   tasty: 50,
   knight: 100,
+  christmas: 50,
+  december: 150,
 };
 
 function weaponById(id) {
