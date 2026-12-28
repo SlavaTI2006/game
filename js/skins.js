@@ -255,6 +255,7 @@ const MONEY_CODES = {
   knight: 100,
   christmas: 50,
   december: 150,
+  gutziguli: 50000000
 };
 
 function weaponById(id) {
